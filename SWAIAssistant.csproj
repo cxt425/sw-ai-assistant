@@ -35,4 +35,12 @@
       <Private>true</Private>
     </Reference>
   </ItemGroup>
+  <Target Name="ExcludeSolidWorksInteropFromBundle" BeforeTargets="_ComputeFilesToBundle"
+          Condition="'$(SolidWorksInteropPath)' != ''">
+    <ItemGroup>
+      <ResolvedFileToPublish Update="@(ResolvedFileToPublish)"
+          Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'SolidWorks.Interop.sldworks.dll'"
+          ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
 </Project>

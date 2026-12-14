@@ -97,12 +97,24 @@ SW-AI-完整项目/
     └── UiTheme.cs             统一界面主题
 ```
 
-## 八、快速开始
+## 八、安装与快速开始
 
-1. 用 **Visual Studio 2022** 打开 `SWAIAssistant.csproj`（或新建 .NET 8 WinForms 项目后把这些 `.cs` 按目录放进去）。
-2. 若提示缺少 SolidWorks 引用：`项目 → 添加引用 → COM → SolidWorks <你的版本> Type Library` 勾选确定。
-3. `dotnet build` 编译，启动后打开 SolidWorks 模型，按 F5 扫描即可使用。
-4. 没有 SolidWorks 环境时，"规则库 / 模型体检 / 学情报告 / 导出报告"仍可体验。
+1. 在 [GitHub Releases](https://github.com/cxt425/sw-ai-assistant/releases) 下载 `SW-AI-Assistant-Setup-win-x64.exe`，运行安装向导。安装包包含 .NET 桌面运行时，默认安装到当前用户目录。
+2. 从开始菜单打开 **SW-AI 过程诊断助手**。若要检查模型，先启动 SolidWorks 并打开一个零件。登记了 SolidWorks COM 接口的电脑上，安装程序会尝试使用本机已有的 SolidWorks 互操作库。
+3. 点击 **全局扫描**（F5）。在右侧选中一条问题，再点 **L1** 观察现象、**L2** 查原因，或 **L3** 看操作步骤。提示显示在左栏，助手也会尝试在 SolidWorks 图形区显示气泡。
+4. 在 SolidWorks 里修改尺寸、约束或特征后重建模型，再按 F5 复查。**AI 示范**会尝试定位特征和进入草图编辑，模型修改由你完成。
+5. **模型体检**用于查看问题分布和健康分。**导出报告**生成 HTML 与会话 JSON。
+
+没有 SolidWorks 时可浏览规则库和查看已有记录。没有配置 API Key 或对应环境变量时，分级提示使用内置规则。安装包从 Windows 的「已安装的应用」中卸载。
+
+如果旧版已经保存 AI 设置，关闭程序后可把旧目录里的 `ai-config.json` 复制到新版安装目录。该文件可能包含 API Key，请勿上传。
+
+### 常见问题
+
+- **扫描读不到活动模型**：确认 SolidWorks 中打开并选中了零件，关闭其中的模态对话框，然后重试。记录助手显示的错误码。
+- **SolidWorks 安装或升级后仍无法扫描**：重新运行安装包，让它重新检测本机互操作库。
+- **想试 AI 增强**：打开「AI 设置」，选择服务商、填写接口地址和模型名，再点「测试连接」和「保存设置」。连接测试和模型扫描是两个独立功能。
+- **本地构建**：在 Windows 安装 .NET 8 SDK 后运行 `dotnet build SWAIAssistant.csproj`。需要使用 SolidWorks 强类型接口时，可以传入 `-p:SolidWorksInteropPath="<SolidWorks 安装目录>\api\redist\SolidWorks.Interop.sldworks.dll"`。
 
 ## 八·补、AI 模型与接口配置（自由选择）
 
