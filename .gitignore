@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+ai-config.json
+诊断报告.html
+诊断会话.json
+*.log
+SolidWorks.Interop.*.dll
