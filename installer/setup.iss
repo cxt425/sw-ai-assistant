@@ -4,7 +4,7 @@
 [Setup]
 AppId=SW-AI-Assistant
 AppName=SW-AI 过程诊断助手
-AppVersion=1.3.0
+AppVersion=1.3.1
 DefaultDirName={localappdata}\Programs\SW-AI Assistant
 DefaultGroupName=SW-AI 过程诊断助手
 PrivilegesRequired=lowest
@@ -31,12 +31,12 @@ Name: "{group}\SW-AI 过程诊断助手"; Filename: "{app}\{#AppExe}"; WorkingDi
 Filename: "{app}\{#AppExe}"; Description: "启动 SW-AI 过程诊断助手"; Flags: nowait postinstall skipifsilent
 
 [Code]
-function SolidWorksInteropFile(Param: String): String;
+function InteropFromProgId(ProgId: String): String;
 var
   Clsid, Server, Candidate: String;
 begin
-  Result := ExpandConstant('{tmp}\missing-{#InteropDll}');
-  if not RegQueryStringValue(HKCR64, 'SldWorks.Application\CLSID', '', Clsid) then
+  Result := '';
+  if not RegQueryStringValue(HKCR64, ProgId + '\CLSID', '', Clsid) then
     Exit;
   if not RegQueryStringValue(HKCR64, 'CLSID\' + Clsid + '\LocalServer32', '', Server) then
     Exit;
@@ -44,4 +44,20 @@ begin
   Candidate := AddBackslash(ExtractFileDir(Server)) + 'api\redist\{#InteropDll}';
   if FileExists(Candidate) then
     Result := Candidate;
+end;
+
+function SolidWorksInteropFile(Param: String): String;
+var
+  Revision: Integer;
+begin
+  Result := InteropFromProgId('SldWorks.Application');
+  if Result <> '' then
+    Exit;
+  for Revision := 33 downto 27 do
+  begin
+    Result := InteropFromProgId('SldWorks.Application.' + IntToStr(Revision));
+    if Result <> '' then
+      Exit;
+  end;
+  Result := ExpandConstant('{tmp}\missing-{#InteropDll}');
 end;

@@ -1,3 +1,4 @@
+using Microsoft.Win32;
 using SWAIAssistant.Models;
 using System;
 using System.Collections.Generic;
@@ -21,10 +22,6 @@ namespace SWAIAssistant.Services
         private static extern void GetActiveObject(ref Guid rclsid, IntPtr reserved,
             [MarshalAs(UnmanagedType.IUnknown)] out object ppunk);
 
-        [DllImport("ole32.dll")]
-        private static extern int CLSIDFromProgID(
-            [MarshalAs(UnmanagedType.LPWStr)] string lpszProgID, out Guid lpclsid);
-
         private static readonly Lazy<Assembly?> Interop = new(() =>
         {
             var path = Path.Combine(AppContext.BaseDirectory, "SolidWorks.Interop.sldworks.dll");
@@ -39,7 +36,17 @@ namespace SWAIAssistant.Services
                 : null;
             return (api ?? target.GetType()).InvokeMember(name,
                 operation | BindingFlags.Public | BindingFlags.Instance | BindingFlags.DoNotWrapExceptions,
-                null, target, arguments);
+                null, target, arguments, DispatchModifiers(target, api, name, arguments.Length), null, null);
+        }
+
+        private static ParameterModifier[]? DispatchModifiers(object target, Type? api, string name, int count)
+        {
+            if (api != null || !Marshal.IsComObject(target)
+                || (name != "GetWhatsWrong" && name != "GetErrorCode2")) return null;
+
+            var byRef = new ParameterModifier(count);
+            for (int index = 0; index < count; index++) byRef[index] = true;
+            return new[] { byRef };
         }
 
         private static object? Property(object target, string interfaceName, string name) =>
@@ -50,9 +57,39 @@ namespace SWAIAssistant.Services
 
         private static object GetRunningInstance()
         {
-            Marshal.ThrowExceptionForHR(CLSIDFromProgID("SldWorks.Application", out Guid clsid));
-            GetActiveObject(ref clsid, IntPtr.Zero, out object instance);
-            return instance;
+            const string defaultProgId = "SldWorks.Application";
+            var tried = new HashSet<Guid>();
+            var failures = new List<string>();
+
+            object? instance = TryRunning(defaultProgId);
+            if (instance != null) return instance;
+            // SolidWorks 2019 through 2025 use major revisions 27 through 33.
+            for (int revision = 33; revision >= 27; revision--)
+            {
+                instance = TryRunning(defaultProgId + "." + revision);
+                if (instance != null) return instance;
+            }
+
+            throw new InvalidOperationException(failures.Count == 0
+                ? "没有找到已注册且正在运行的 SolidWorks 实例。"
+                : string.Join(Environment.NewLine, failures));
+
+            object? TryRunning(string progId)
+            {
+                using var registration = Registry.ClassesRoot.OpenSubKey(progId + @"\CLSID");
+                if (!Guid.TryParse(registration?.GetValue(null) as string, out Guid id) || !tried.Add(id))
+                    return null;
+                try
+                {
+                    GetActiveObject(ref id, IntPtr.Zero, out object running);
+                    return running;
+                }
+                catch (COMException ex)
+                {
+                    failures.Add(DescribeFailure(progId, ex));
+                    return null;
+                }
+            }
         }
 
         public dynamic? GetInstance()
@@ -91,6 +128,11 @@ namespace SWAIAssistant.Services
 #else
             object? doc = null;
 #endif
+            if (doc == null && File.Exists(Path.Combine(AppContext.BaseDirectory, "SolidWorks.Interop.sldworks.dll")))
+            {
+                doc = TryRead("互操作库 ISldWorks.ActiveDoc", () => Property(instance, "ISldWorks", "ActiveDoc"));
+                doc ??= TryRead("互操作库 ISldWorks.IActiveDoc2", () => Property(instance, "ISldWorks", "IActiveDoc2"));
+            }
             doc ??= TryRead("COM ActiveDoc", () => instance.GetType().InvokeMember(
                 "ActiveDoc", BindingFlags.GetProperty | BindingFlags.DoNotWrapExceptions, null, instance, null));
             if (doc != null)
@@ -132,6 +174,9 @@ namespace SWAIAssistant.Services
             var errors = new List<string>();
             sketchCategories = new Dictionary<string, ErrorCategory>(StringComparer.Ordinal);
             var failures = new List<string>();
+            bool rebuildFallback = false;
+            string? bulkFailure = null;
+            int featureErrorFailures = 0;
             try
             {
                 object ext = Property(document, "IModelDoc2", "Extension")!;
@@ -154,7 +199,10 @@ namespace SWAIAssistant.Services
             }
             catch (Exception ex)
             {
-                failures.Add($"重建错误读取失败（0x{ex.HResult:X8}）");
+                // Older or differently registered servers can reject the bulk What's Wrong call.
+                // In that case read individual feature error codes during the existing traversal.
+                rebuildFallback = true;
+                bulkFailure = DescribeFailure("GetWhatsWrong", ex);
             }
 
             try
@@ -163,6 +211,19 @@ namespace SWAIAssistant.Services
                 int visited = 0;
                 while (feature != null && visited++ < 5000)
                 {
+                    if (rebuildFallback)
+                    {
+                        try
+                        {
+                            var arguments = new object?[] { false };
+                            if ((int)Call(feature, "IFeature", "GetErrorCode2", arguments)! != 0)
+                                AddFeatureName(errors, feature);
+                        }
+                        catch (Exception)
+                        {
+                            featureErrorFailures++;
+                        }
+                    }
                     string? type = (string?)Call(feature, "IFeature", "GetTypeName2");
                     if (type == "ProfileFeature" || type == "3DProfileFeature")
                     {
@@ -195,6 +256,8 @@ namespace SWAIAssistant.Services
                 failures.Add($"特征遍历未完成（0x{ex.HResult:X8}）");
             }
 
+            if (rebuildFallback && (featureErrorFailures > 0 || failures.Count > 0))
+                failures.Add($"重建错误检查不完整，{featureErrorFailures} 个特征无法读取错误码。{bulkFailure}");
             warning = failures.Count == 0 ? null : string.Join("；", failures);
             return errors;
         }
