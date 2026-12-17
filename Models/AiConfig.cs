@@ -27,6 +27,9 @@ namespace SWAIAssistant.Models
         /// <summary>请求超时秒数</summary>
         public int TimeoutSeconds { get; set; } = 30;
 
+        /// <summary>回答随机性：工程类问题建议 0.2 左右，越低越稳定。</summary>
+        public double Temperature { get; set; } = 0.2;
+
         /// <summary>配置文件路径（程序目录下）</summary>
         [JsonIgnore]
         public string ConfigPath

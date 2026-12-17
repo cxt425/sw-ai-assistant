@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 
 namespace SWAIAssistant.Services
 {
@@ -8,18 +8,20 @@ namespace SWAIAssistant.Services
     /// </summary>
     public static class UiTheme
     {
-        public static readonly Color Bg = Color.FromArgb(28, 30, 34);           // 主背景
-        public static readonly Color Panel = Color.FromArgb(38, 41, 46);        // 面板
-        public static readonly Color Surface = Color.FromArgb(48, 52, 58);      // 控件表面
-        public static readonly Color Text = Color.FromArgb(240, 240, 240);      // 主文字
-        public static readonly Color TextDim = Color.FromArgb(160, 165, 172);   // 次文字
-        public static readonly Color Primary = Color.FromArgb(41, 128, 185);    // 主色蓝
-        public static readonly Color Success = Color.FromArgb(39, 174, 96);     // 绿
-        public static readonly Color Warn = Color.FromArgb(211, 138, 21);       // 橙
-        public static readonly Color Accent = Color.FromArgb(142, 68, 173);     // 紫
+        public static readonly Color Bg = Color.FromArgb(19, 25, 35);           // 主背景
+        public static readonly Color Panel = Color.FromArgb(28, 36, 49);        // 面板
+        public static readonly Color Surface = Color.FromArgb(40, 51, 69);      // 控件表面
+        public static readonly Color Text = Color.FromArgb(234, 240, 249);      // 主文字
+        public static readonly Color TextDim = Color.FromArgb(166, 182, 203);   // 次文字
+        public static readonly Color Primary = Color.FromArgb(86, 155, 255);    // 主色蓝
+        public static readonly Color Success = Color.FromArgb(66, 208, 175);     // 绿
+        public static readonly Color Warn = Color.FromArgb(245, 185, 92);       // 橙
+        public static readonly Color Accent = Color.FromArgb(152, 140, 255);     // 紫
 
         public static readonly Font BodyFont = new Font("微软雅黑", 10);
-        public static readonly Font TitleFont = new Font("微软雅黑", 15, FontStyle.Bold);
+        public static readonly Font TitleFont = new Font("微软雅黑", 13, FontStyle.Bold);
+        // V24：按钮专用字体略小，避免高分屏 DPI 缩放下中文末字被裁切
+        public static readonly Font ButtonFont = new Font("微软雅黑", 9);
 
         /// <summary>根据语义取按钮颜色。</summary>
         public static Color ButtonColor(ButtonKind kind)

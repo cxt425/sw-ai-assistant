@@ -6,3 +6,8 @@ ai-config.json
 诊断会话.json
 *.log
 SolidWorks.Interop.*.dll
+
+DiagnosisLog.txt
+*-compact.png
+/floating.png
+dashboard-check.png

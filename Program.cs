@@ -12,7 +12,8 @@ namespace SWAIAssistant
         [STAThread]
         private static void Main()
         {
-            // 高 DPI 支持：高分屏下界面不模糊
+            // 高 DPI 支持：V24 改用 PerMonitorV2（微软推荐的现代高分屏模式），
+            // 字体与控件随屏幕缩放同步放大，避免中文按钮末字被裁切/界面模糊
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);

@@ -10,7 +10,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>SW-AI 过程诊断助手</AssemblyName>
     <RootNamespace>SWAIAssistant</RootNamespace>
-    <Version>1.3.1</Version>
+    <Version>1.24.0</Version>
     <Authors>杨壹凡</Authors>
     <Description>SW-AI：面向工程图学教学的 SolidWorks 过程诊断助手</Description>
     <!-- 单文件发布：生成一个双击即用的 exe -->
@@ -23,24 +23,16 @@
 
   <ItemGroup>
     <!-- JSON 解析依赖 -->
+    <Compile Remove="tests/**/*.cs" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 
-  <PropertyGroup Condition="'$(SolidWorksInteropPath)' != ''">
-    <DefineConstants>$(DefineConstants);SOLIDWORKS_INTEROP</DefineConstants>
-  </PropertyGroup>
-  <ItemGroup Condition="'$(SolidWorksInteropPath)' != ''">
-    <Reference Include="SolidWorks.Interop.sldworks">
-      <HintPath>$(SolidWorksInteropPath)</HintPath>
-      <Private>true</Private>
-    </Reference>
-  </ItemGroup>
-  <Target Name="ExcludeSolidWorksInteropFromBundle" BeforeTargets="_ComputeFilesToBundle"
-          Condition="'$(SolidWorksInteropPath)' != ''">
-    <ItemGroup>
-      <ResolvedFileToPublish Update="@(ResolvedFileToPublish)"
-          Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'SolidWorks.Interop.sldworks.dll'"
-          ExcludeFromSingleFile="true" />
-    </ItemGroup>
-  </Target>
+  <!--
+    说明：本项目刻意不引用 SolidWorks COM 类型库（tlbimp）。
+    SwService 使用 dynamic 后期绑定调用 SolidWorks：
+      · 编译时无需安装 SolidWorks；
+      · 运行时尝试连接已启动的 SolidWorks；
+      · 没装 SolidWorks 则自动进入离线规则模式，功能不受影响。
+  -->
+
 </Project>

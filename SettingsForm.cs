@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using SWAIAssistant.Models;
@@ -24,110 +24,108 @@ namespace SWAIAssistant
         public SettingsForm()
         {
             Text = "AI 模型与接口设置";
-            AutoScaleDimensions = new SizeF(96, 96);
-            AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(680, 445);
-            MinimumSize = new Size(460, 330);
-            StartPosition = FormStartPosition.CenterParent;
+            Size = new Size(620, 410);
+            MinimumSize = new Size(560, 380);
+            StartPosition = FormStartPosition.CenterScreen;
             BackColor = UiTheme.Bg;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
 
             BuildUI();
+            ProportionalLayout.Enable(this);
             LoadConfig(AiConfig.Load());
             _loading = false;
         }
 
         private void BuildUI()
         {
-            Font = UiTheme.BodyFont;
-            var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
-            var layout = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Padding = new Padding(20),
-                ColumnCount = 2
-            };
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            int lx = 28, tx = 175, w = 400, y = 24;
 
+            AddLabel("服务商预设：", lx, y);
+            cmbProvider.Location = new Point(tx, y - 3);
+            cmbProvider.Size = new Size(w, 28);
             cmbProvider.DropDownStyle = ComboBoxStyle.DropDownList;
-            foreach (var preset in AiConfig.Preset.GetAll()) cmbProvider.Items.Add(preset.Name);
+            cmbProvider.Font = UiTheme.BodyFont;
+            foreach (var p in AiConfig.Preset.GetAll()) cmbProvider.Items.Add(p.Name);
             cmbProvider.SelectedIndexChanged += CmbProvider_SelectedIndexChanged;
-            AddField(layout, 0, "服务商预设", cmbProvider);
-            AddField(layout, 1, "API 地址", txtApiUrl);
-            txtApiKey.UseSystemPasswordChar = true;
-            AddField(layout, 2, "API Key", txtApiKey);
-            AddHint(layout, 3, lblKeyHint);
-            AddField(layout, 4, "模型名", txtModels);
-            AddHint(layout, 5, new Label
-            {
-                Text = "多个模型用英文逗号分隔，按顺序自动回退，例如 glm-4-flash,glm-4-air。"
-            });
+            Controls.Add(cmbProvider);
 
+            y += 44;
+            AddLabel("API 地址：", lx, y);
+            txtApiUrl.Location = new Point(tx, y - 3);
+            txtApiUrl.Size = new Size(w, 28);
+            txtApiUrl.Font = UiTheme.BodyFont;
+            Controls.Add(txtApiUrl);
+
+            y += 44;
+            AddLabel("API Key：", lx, y);
+            txtApiKey.Location = new Point(tx, y - 3);
+            txtApiKey.Size = new Size(w, 28);
+            txtApiKey.Font = UiTheme.BodyFont;
+            txtApiKey.UseSystemPasswordChar = true;
+            Controls.Add(txtApiKey);
+
+            y += 32;
+            lblKeyHint.Location = new Point(tx, y);
+            lblKeyHint.Size = new Size(w, 34);
+            lblKeyHint.ForeColor = UiTheme.TextDim;
+            lblKeyHint.Font = new Font("微软雅黑", 9);
+            lblKeyHint.Text = "留空则读取该服务商对应的环境变量；Key 只存本地，不会提交。";
+            Controls.Add(lblKeyHint);
+
+            y += 44;
+            AddLabel("模型名：", lx, y);
+            txtModels.Location = new Point(tx, y - 3);
+            txtModels.Size = new Size(w, 28);
+            txtModels.Font = UiTheme.BodyFont;
+            Controls.Add(txtModels);
+
+            y += 30;
+            AddLabel("多个模型用英文逗号分隔，连接失败时按顺序切换。", tx, y, UiTheme.TextDim, 9);
+
+            y += 44;
+            AddLabel("超时(秒)：", lx, y);
+            numTimeout.Location = new Point(tx, y - 3);
+            numTimeout.Size = new Size(90, 28);
             numTimeout.Minimum = 5;
             numTimeout.Maximum = 300;
             numTimeout.Value = 30;
-            AddField(layout, 6, "超时（秒）", numTimeout);
-            numTimeout.Dock = DockStyle.None;
-            numTimeout.Anchor = AnchorStyles.Left;
-            numTimeout.Width = 100;
+            numTimeout.Font = UiTheme.BodyFont;
+            Controls.Add(numTimeout);
 
-            var buttons = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Margin = new Padding(0, 10, 0, 0)
-            };
-            var btnSave = MakeButton("保存设置", UiTheme.ButtonColor(UiTheme.ButtonKind.Scan));
+            // 按钮
+            int by = 310;
+            var btnSave = MakeButton("保存设置", 175, by, 120, 38, UiTheme.ButtonColor(UiTheme.ButtonKind.Scan));
             btnSave.Click += BtnSave_Click;
-            var btnTest = MakeButton("测试连接", UiTheme.ButtonColor(UiTheme.ButtonKind.Tool));
+            var btnTest = MakeButton("测试连接", 267, by, 120, 38, UiTheme.ButtonColor(UiTheme.ButtonKind.Tool));
             btnTest.Click += BtnTest_Click;
-            var btnCancel = MakeButton("取消", UiTheme.ButtonColor(UiTheme.ButtonKind.Neutral));
-            btnCancel.DialogResult = DialogResult.Cancel;
-            CancelButton = btnCancel;
-            buttons.Controls.AddRange(new Control[] { btnSave, btnTest, btnCancel });
-            layout.Controls.Add(buttons, 0, 7);
-            layout.SetColumnSpan(buttons, 2);
-            scroll.Controls.Add(layout);
-            Controls.Add(scroll);
+            var btnCancel = MakeButton("取消", 359, by, 100, 38, UiTheme.ButtonColor(UiTheme.ButtonKind.Neutral));
+            btnCancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
         }
 
-        private static void AddField(TableLayoutPanel layout, int row, string label, Control field)
+        private void AddLabel(string text, int x, int y, Color? color = null, int fontSize = 10)
         {
-            layout.Controls.Add(new Label
+            var lbl = new Label
             {
-                Text = label, AutoSize = true, Anchor = AnchorStyles.Left,
-                ForeColor = UiTheme.Text, Margin = new Padding(0, 5, 16, 5)
-            }, 0, row);
-            field.Dock = DockStyle.Fill;
-            field.Margin = new Padding(0, 5, 0, 5);
-            layout.Controls.Add(field, 1, row);
-        }
-
-        private static void AddHint(TableLayoutPanel layout, int row, Label hint)
-        {
-            hint.AutoSize = true;
-            hint.Dock = DockStyle.Fill;
-            hint.ForeColor = UiTheme.TextDim;
-            hint.Margin = new Padding(0, 0, 0, 8);
-            layout.Controls.Add(hint, 1, row);
-        }
-
-        private static Button MakeButton(string text, Color color)
-        {
-            var button = new Button
-            {
-                Text = text, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Padding = new Padding(12, 4, 12, 4), Margin = new Padding(0, 0, 10, 8),
-                BackColor = color, ForeColor = Color.White, FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand
+                Text = text, Location = new Point(x, y), Size = x == 175 ? new Size(400, 34) : new Size(140, 26),
+                ForeColor = color ?? UiTheme.Text,
+                Font = fontSize == 10 ? UiTheme.BodyFont : new Font("微软雅黑", fontSize)
             };
-            button.FlatAppearance.BorderSize = 0;
-            return button;
+            Controls.Add(lbl);
+        }
+
+        private Button MakeButton(string text, int x, int y, int w, int h, Color color)
+        {
+            var b = new Button
+            {
+                Text = text, Location = new Point(x, y), Size = new Size(w, h),
+                BackColor = color, ForeColor = Color.White, FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand, Font = UiTheme.BodyFont
+            };
+            b.FlatAppearance.BorderSize = 0;
+            Controls.Add(b);
+            return b;
         }
 
         /// <summary>选择预设时自动填充地址、模型，并提示对应的环境变量名。</summary>
@@ -198,9 +196,7 @@ namespace SWAIAssistant
             var testSvc = new AiService(cfg);
             string reply = await testSvc.GetHintAsync("请只回复 JSON：{\"hint\":\"测试成功\"}");
             string hint = AiService.ParseHint(reply);
-            if (!IsDisposed)
-                MessageBox.Show(this, "测试结果：" + hint, "连接测试",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("测试结果：" + hint, "连接测试", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 }
