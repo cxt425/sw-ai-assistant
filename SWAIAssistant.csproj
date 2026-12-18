@@ -10,7 +10,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>SW-AI 过程诊断助手</AssemblyName>
     <RootNamespace>SWAIAssistant</RootNamespace>
-    <Version>1.24.0</Version>
+    <ApplicationIcon>assets\SW-AI.ico</ApplicationIcon>
+    <Version>1.24.1</Version>
     <Authors>杨壹凡</Authors>
     <Description>SW-AI：面向工程图学教学的 SolidWorks 过程诊断助手</Description>
     <!-- 单文件发布：生成一个双击即用的 exe -->

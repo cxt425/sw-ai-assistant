@@ -51,6 +51,7 @@ namespace SWAIAssistant
         public Form1()
         {
             InitializeComponent();
+            Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             InitializeUI();
             ProportionalLayout.Enable(this);
             InitializeRecheck();

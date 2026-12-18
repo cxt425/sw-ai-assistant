@@ -1,10 +1,10 @@
 # SW-AI 过程诊断助手
 
-**V24 · v1.24.0**　|　Windows x64　|　C# / .NET 8 / WinForms　|　[MIT](LICENSE)
+**V24 · v1.24.1**　|　Windows x64　|　C# / .NET 8 / WinForms　|　[MIT](LICENSE)
 
 SW-AI 是面向工程图学课程的独立桌面助手。学生可以扫描 SolidWorks 模型，定位草图或特征问题，按需获取三级提示，再通过复检查看修改结果。教师可以查看常见错误和提示使用分布。
 
-**[下载 Windows 安装包](https://github.com/cxt425/sw-ai-assistant/releases/download/v1.24.0/SW-AI-Assistant-1.24.0-Setup-win-x64.exe)**　·　[版本记录与校验值](https://github.com/cxt425/sw-ai-assistant/releases/tag/v1.24.0)
+**[下载 Windows 安装包](https://github.com/cxt425/sw-ai-assistant/releases/download/v1.24.1/SW-AI-Assistant-1.24.1-Setup-win-x64.exe)**　·　[版本记录与校验值](https://github.com/cxt425/sw-ai-assistant/releases/tag/v1.24.1)
 
 ## 安装与升级
 
